@@ -609,3 +609,15 @@ tbody tr:last-child td { border-bottom: 0; }
   }
   .button:active, button.primary:active, button.secondary:active, button.quiet:active { transform: none; }
 }
+
+.track-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1.25rem 0; }
+.track-button { background: #fffaf0; color: #234b3c; border: 1px solid #b6b995; text-align: left; display: flex; gap: .6em; justify-content: flex-start; }
+.track-button span { font-size: 1.25em; }
+.track-button[aria-pressed="true"] { background: #204e3f; color: #fff9e7; }
+.lesson-intro { max-width: 38rem; padding: .2rem 1rem; border-left: 4px solid #ce8b3e; background: #fbf4df; }
+.operation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .9rem; margin-block: 1.25rem; }
+.operation-card { background: #faf7ea; border: 1px solid #d8d2b9; border-radius: .9rem; padding: 1rem; }
+.operation-card h2 { margin: 0; }
+.operation-card dt { margin-top: .65rem; font-size: .88rem; }
+.operation-card dd { margin: .2rem 0 0; font-weight: 650; }
+@media (max-width: 680px) { .track-nav { grid-template-columns: repeat(2, 1fr); } .track-button { padding-inline: .65em; } }

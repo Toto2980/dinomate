@@ -1,8 +1,10 @@
 import './style.css';
+import './manipulatives.css';
+import { handleManipulative, renderManipulative } from './manipulatives.ts';
 import { lessons, skillTitles } from './content.ts';
 import type { Exercise, Skill } from './content.ts';
 import {
-  actor, adaptation, currentExercise, dailyCount, dailyLimit, initialState, stats, suggestedLesson,
+  actor, adaptation, currentExercise, dailyCount, dailyLimit, initialState, stats, suggestedLesson, suggestedFactorLesson, operationStats, canMixed,
 } from './state.ts';
 import type { Action, State } from './state.ts';
 import { loadProgress, openProgress, saveAction } from './storage.ts';
@@ -10,6 +12,11 @@ import { prepareOffline } from './offline.ts';
 
 type View = 'welcome' | 'intro' | 'path' | 'mode' | 'practice' | 'checkpoint' | 'summary' | 'rest' | 'adult-gate' | 'adults';
 const root = document.querySelector<HTMLDivElement>('#app')!;
+type Track = 'base' | 'multiply' | 'divide' | 'mixed';
+const tracks = { base: 'Suma y resta', multiply: 'Multiplicación', divide: 'División', mixed: 'Repaso combinado' };
+const trackIcon = { base: '＋ −', multiply: '×', divide: '÷', mixed: '✦' };
+const lessonTrack = (id: string): Track => id === 'MIX' ? 'mixed' : id.startsWith('M') ? 'multiply' : id.startsWith('V') ? 'divide' : 'base';
+let track: Track = 'base';
 const nodeIcons = ['🥚', '🌿', '🪵', '🍊', '⛰️', '🧭'];
 const asset = (path: string) => import.meta.env.BASE_URL + path;
 const escape = (value: string) => value.replace(/[&<>"']/g, char =>
@@ -49,41 +56,52 @@ function welcome() {
     <input id="dino-name" name="name" type="text" maxlength="24" placeholder="Nombre del dino" autocomplete="off" required>
     <button class="button primary" type="submit">Entrar al valle <span aria-hidden="true">→</span></button>
   </form>`;
-  return hero('Valle de los dinos', 'Aventura de suma y resta',
+  return hero('Valle de los dinos', 'Aventura de matemáticas',
     'Tu dino te espera. ¿Qué nombre le vas a poner?', form);
 }
 
 function path() {
   const done = dailyCount(state);
   const active = state.active && state.active.lesson ? state.active : null;
-  const suggestion = state.diagnosticDone ? suggestedLesson(state) : '';
+  const suggestion = track === 'multiply' || track === 'divide'
+    ? suggestedFactorLesson(state, track) : state.diagnosticDone ? suggestedLesson(state) : '';
   const extra = `<span class="daily-label">${done} de ${dailyLimit} lecciones hoy</span>`;
-  const nodes = lessons.map((lesson, index) => {
+  const nodes = lessons.filter(lesson => lessonTrack(lesson.id) === track && lesson.id !== 'MIX').map((lesson, index) => {
     const complete = state.completions.some(entry => entry.lesson === lesson.id);
     const current = active?.lesson === lesson.id;
     const recommended = suggestion === lesson.id;
     const label = current ? 'Retomar' : recommended ? 'Sugerida' : complete ? 'Hecha' : 'Jugar';
     return `<li><button type="button" class="node ${complete ? 'complete' : ''} ${recommended ? 'recommended' : ''}"
       data-action="lesson" data-value="${lesson.id}" ${active && !current || done >= dailyLimit ? 'disabled' : ''}>
-      <span class="node-icon" aria-hidden="true">${nodeIcons[index]}</span>
+      <span class="node-icon" aria-hidden="true">${track === 'base' ? nodeIcons[index] : (track === 'multiply' ? ['🪺','🦘','🧱','🔄','🌿'] : ['🍊','🏕️','🔎','🥚'])[index]}</span>
       <span class="node-copy"><strong>${lesson.title}</strong><small>${lesson.description}</small></span>
       <span class="node-status">${label}</span></button></li>`;
   }).join('');
-  const explore = state.diagnosticDone || active ? '' :
+  const explore = track !== 'base' || state.diagnosticDone || active ? '' :
     `<aside class="panel path-card"><div><h2>Primera exploración</h2><p>Probá algunas ideas para elegir por dónde empezar.</p></div>
       ${button(state.exploration ? 'Retomar exploración' : 'Explorar', 'explore', 'secondary')}</aside>`;
   const paused = active ? `<div class="panel path-card"><p>Tenés una lección empezada.</p>
     <div class="actions">${button('Retomar', 'resume', 'secondary')}${button('Terminar la lección', 'end', 'quiet')}</div></div>` : '';
   const restLink = done >= dailyLimit ? button('Ir al descanso', 'rest', 'primary') : '';
+  const supplemental = (track === 'multiply' || track === 'divide') && !active && !state.factorDiagnosticDone
+    ? '<aside class="panel path-card"><div><h2>Explorar grupos y repartos</h2><p>Cuatro desafíos para descubrir por dónde empezar.</p></div>' +
+      button(state.factorExploration ? 'Retomar los desafíos' : 'Probar los desafíos', 'explore-factors', 'secondary') + '</aside>' : '';
+  const selector = '<nav class="track-nav" aria-label="Recorridos">' + (Object.keys(tracks) as Track[]).map(key =>
+    button('<span aria-hidden="true">' + trackIcon[key] + '</span>' + tracks[key], 'track', 'track-button',
+      'data-value="' + key + '" aria-pressed="' + (track === key) + '"')).join('') + '</nav>';
+  const mixed = '<div class="panel path-card"><div><h3>Una vuelta por lo aprendido</h3><p>' +
+    (canMixed(state) ? 'Volvé a practicar ideas que ya conociste en el valle.' : 'Primero visitá una lección para conocer una idea.') +
+    '</p></div>' + button('Jugar el repaso', 'lesson', 'primary',
+      'data-value="MIX"' + (!canMixed(state) || active || done >= dailyLimit ? ' disabled' : '')) + '</div>';
   return hero('El camino del valle', 'Mapa de exploración', 'Explorá el valle con ' + escape(state.name) + '.', extra) +
-    `<section class="path-section" aria-labelledby="camino"><div class="section-head"><h2 id="camino">Suma y resta hasta 20</h2>${restLink}</div>
-      ${paused}${explore}<ol class="path">${nodes}</ol></section>`;
+    selector + `<section class="path-section" aria-labelledby="camino"><div class="section-head"><h2 id="camino">${track === 'base' ? 'Suma y resta hasta 20' : tracks[track]}</h2>${restLink}</div>
+      ${paused}${explore}${supplemental}${track === 'mixed' ? mixed : '<ol class="path">' + nodes + '</ol>'}</section>`;
 }
 
 function mode() {
-  const lesson = lessons.find(item => item.id === selectedLesson)!;
+  const lesson = lessons.find(item => item.id === selectedLesson) ?? { title: 'Repaso combinado', intro: 'En cada desafío, fijate qué cambia y elegí cómo representarlo.' };
   return `<section class="panel route-panel"><p class="eyebrow">Antes de jugar</p><h1 tabindex="-1">${lesson.title}</h1>
-    <p>¿Cómo querés jugar?</p><div class="mode-grid">
+    ${lesson.intro ? '<div class="lesson-intro"><p>' + lesson.intro + '</p>' + (state.audio && voices.length ? button('Escuchar explicación', 'speak-intro', 'quiet') : '') + '</div>' : ''}<p>¿Cómo querés jugar?</p><div class="mode-grid">
       ${button('<strong>Solo</strong><small>Jugá a tu ritmo.</small>', 'solo', 'primary')}
       ${button('<strong>Con alguien</strong><small>Jugá por turnos con una persona adulta.</small>', 'together', 'secondary')}
     </div>${button('Volver al camino', 'path', 'quiet')}</section>`;
@@ -140,13 +158,18 @@ function lineScene(exercise: Exercise) {
   return `<div class="representation"><div class="number-line" role="group" aria-label="Recta numérica">${marks}</div>${control}</div>`;
 }
 
+function interactionKey() { return state.active?.id + '/' + state.active?.index + '/' + currentExercise(state)?.id; }
+
 function representation(exercise: Exercise, support: boolean) {
+  if (exercise.factor) return renderManipulative(exercise, interactionKey(), support);
   if (exercise.kind === 'line' || exercise.kind === 'compare' || exercise.kind === 'story' && exercise.operator === '?') return lineScene(exercise);
   if (exercise.kind !== 'number') return objectScene(exercise);
   return support ? lineScene(exercise) : '';
 }
 
 function familyPrompt(exercise: Exercise) {
+  if (exercise.operator === '×') return 'Pedile que muestre un grupo y cuente cuántas veces se repite. ¿Podría organizar las mismas piezas de otra forma?';
+  if (exercise.operator === '÷') return 'Preguntale qué representa cada grupo, cómo sabe que son iguales y qué pasa con las piezas que quedan.';
   if (exercise.kind === 'compare') return 'Pedile que ubique los dos números en la recta y que explique cuál queda más a la derecha.';
   if (exercise.kind === 'remove' || exercise.operator === '-') return 'Preguntale con cuántas piezas empieza y cuáles tiene que quitar. Dejá que haga la cuenta.';
   if (exercise.kind === 'line' || exercise.kind === 'story') return 'Pedile que ubique el número de partida y te cuente qué representa cada salto.';
@@ -161,7 +184,7 @@ function answerControls(exercise: Exercise, exhausted: boolean) {
   }
   return `<form class="answer-form keypad" data-form="answer">
     <label for="answer">Tu respuesta</label><div class="actions">
-    <input id="answer" name="answer" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" placeholder="0 a 20"
+    <input id="answer" name="answer" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="?"
       required autocomplete="off" value="${escape(answerText)}">
     <button class="button primary" type="submit">Comprobar</button></div></form>`;
 }
@@ -174,9 +197,9 @@ function practice() {
   const exploration = !run.lesson;
   const step = run.index + 1;
   const size = run.exercises.length;
-  const title = exploration ? 'Exploración' : adult ? 'Turno de la persona adulta' : run.mode === 'together' ? 'Tu turno' : 'Práctica';
+  const title = exploration ? (run.id === 'explore-factors' ? 'Grupos y repartos' : 'Exploración') : adult ? 'Turno de la persona adulta' : run.mode === 'together' ? 'Tu turno' : 'Práctica';
   const support = run.step === 'hint' || run.step === 'guide';
-  const offerHint = !exploration && !adult && run.step === 'question' && adaptation(state.attempts, exercise.skill) === 'support';
+  const offerHint = run.step === 'question' && (exercise.factor?.stage === 'symbol' || !exploration && !adult && adaptation(state.attempts, exercise.skill) === 'support');
   const exhausted = run.step === 'guide' && run.tryNumber >= 4;
   let feedback = '';
   if (run.step === 'hint') feedback = `<section class="feedback hint" role="status"><h2>Probemos con una pista</h2><p>${exercise.hint}</p></section>`;
@@ -187,17 +210,31 @@ function practice() {
     ${button('Volver al ejercicio', 'close-help', 'secondary')}</aside>` : '';
   const talk = state.audio && voices.length ? button('Escuchar consigna', 'speak', 'quiet') : '';
   const adultTip = adult ? '<p class="adult-tip">Contá cómo lo pensaste. Si querés, mostrá una idea y conversen sobre cómo comprobarla.</p>' : '';
-  const actions = run.step === 'solved' ? button(step === size ? 'Terminar' : 'Siguiente', 'next') :
+  const actions = run.step === 'solved' ? button(step === size ? 'Terminar' : 'Siguiente', 'next') +
+    (run.offerEquivalent ? button('Probar un ejercicio parecido', 'equivalent', 'secondary') : '') :
     answerControls(exercise, exhausted) + `<div class="actions support-actions">
-      ${button('Ayuda de alguien', 'help', 'quiet')}${offerHint ? button('Probar con una pista', 'hint', 'quiet') : ''}
+      ${button('Ayuda de alguien', 'help', 'quiet')}${offerHint ? button(exercise.factor?.stage === 'symbol' ? 'Usar objetos' : 'Probar con una pista', 'hint', 'quiet') : ''}
       ${run.step === 'hint' ? button('Ver paso a paso', 'guide', 'quiet') : ''}
       ${button(adult ? 'Saltar turno' : 'Omitir', 'skip', 'quiet')}</div>`;
   return `<section class="panel exercise"><div class="exercise-head"><p class="eyebrow">${title}</p>
       ${button('Pausar', 'pause', 'quiet')}</div><div class="progress-meta">
-      <span>Ejercicio ${step} de ${size}${exploration ? ' · Bloque ' + (step <= 5 ? '1' : '2') + ' de 2' : ''}</span>
+      <span>Ejercicio ${step} de ${size}${run.id === 'exploration' ? ' · Bloque ' + (step <= 5 ? '1' : '2') + ' de 2' : ''}</span>
       <progress class="progress" max="${size}" value="${step - 1}" aria-label="Ejercicios terminados"></progress></div>
       <h1 tabindex="-1">${exercise.prompt}</h1>${talk}${adultTip}${representation(exercise, support || run.step === 'solved')}
       ${feedback}${helper}${helpOpen ? '' : actions}</section>`;
+}
+
+function adultDetails() {
+  const titles = { sum: 'Suma', subtract: 'Resta', multiply: 'Multiplicación', divide: 'División' };
+  return '<div class="operation-grid">' + operationStats(state).map(item => {
+    const errors = Object.entries(item.errors).sort((a, b) => b[1]! - a[1]!).map(([skill, n]) => skillTitles[skill as Skill] + ' (' + n + ')');
+    return '<section class="operation-card"><h2>' + titles[item.operation] + '</h2><p><strong>' + item.level + '</strong></p>' +
+      '<dl><dt>Resueltos sin ayuda / con ayuda</dt><dd>' + item.independent + ' / ' + item.assisted + '</dd>' +
+      '<dt>Con objetos o problemas / con símbolos, sin ayuda</dt><dd>' + item.conceptual + ' / ' + item.symbolic + '</dd>' +
+      '<dt>Habilidades afianzadas en el juego</dt><dd>' + (item.acquired.map(skill => skillTitles[skill]).join(', ') || 'Todavía sin evidencia suficiente') + '</dd>' +
+      '<dt>Errores de primer intento</dt><dd>' + (errors.join(', ') || 'Ninguno registrado') + '</dd>' +
+      '<dt>Para reforzar</dt><dd>' + (item.recommendation ? skillTitles[item.recommendation] : 'Explorar una actividad') + '</dd></dl></section>';
+  }).join('') + '</div>';
 }
 
 function adultPanel() {
@@ -205,14 +242,14 @@ function adultPanel() {
   const rows = Object.entries(skillTitles).map(([skill, title]) =>
     `<tr><th scope="row">${title}</th><td>${totals.errors[skill as Skill] ?? 0}</td></tr>`).join('');
   return `<section class="panel adult-panel"><p class="eyebrow">Acompañamiento familiar</p><h1 tabindex="-1">Área de adultos</h1>
-    <p>Suma y resta hasta 20 · ${dailyCount(state)} de ${dailyLimit} lecciones completas hoy.</p>
+    <p>Cuatro operaciones · ${dailyCount(state)} de ${dailyLimit} lecciones completas hoy.</p>
     ${totals.children === 0 ? '<p>Todavía no hay suficientes intentos para ver cómo va la práctica.</p>' :
     '<dl class="stats"><div><dt>Ejercicios del niño</dt><dd>' + totals.children + '</dd></div>' +
     '<div><dt>Aciertos iniciales sin ayuda</dt><dd>' + totals.independent + '</dd></div>' +
     '<div><dt>Ejercicios con apoyo</dt><dd>' + totals.assisted + '</dd></div></dl>' +
     '<div class="table-wrap"><table><caption>Errores de primer intento por habilidad</caption><thead><tr>' +
     '<th scope="col">Habilidad</th><th scope="col">Errores</th></tr></thead><tbody>' + rows + '</tbody></table></div>'}
-    <p>El progreso se guarda en este navegador. Si se borran sus datos o cambiás de dispositivo, la app empieza de nuevo.</p>
+    ${adultDetails()}<p>El progreso se guarda en este navegador. Si se borran sus datos o cambiás de dispositivo, la app empieza de nuevo.</p>
     ${button('Volver al camino', 'path', 'secondary')}</section>`;
 }
 
@@ -287,10 +324,9 @@ function updateVoices() {
     .sort((first, second) => Number(/es-AR/i.test(second.lang)) - Number(/es-AR/i.test(first.lang)));
 }
 
-function speak() {
-  const exercise = currentExercise(state);
-  if (!state.audio || !voices.length || !exercise) return;
-  const text = exercise.prompt.replace(/(\d+)\s*\+\s*(\d+)/g, '$1 más $2').replace(/(\d+)\s*−\s*(\d+)/g, '$1 menos $2');
+function speak(prompt = currentExercise(state)?.prompt) {
+  if (!state.audio || !voices.length || !prompt) return;
+  const text = prompt.replaceAll('×', ' por ').replaceAll('÷', ' dividido por ').replace(/(\d+)\s*\+\s*(\d+)/g, '$1 más $2').replace(/(\d+)\s*−\s*(\d+)/g, '$1 menos $2');
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = voices[0];
   utterance.lang = voices[0].lang;
@@ -318,12 +354,12 @@ async function respond(action: Action) {
   if (!current) {
     resetInteraction();
     if (!previous.lesson) {
-      summaryTitle = 'la exploración';
+      summaryTitle = previous.id === 'explore-factors' ? 'los desafíos de grupos y repartos' : 'la exploración';
       navigate('summary');
     } else if (dailyCount(state) >= dailyLimit) {
       navigate('rest');
     } else {
-      summaryTitle = lessons.find(lesson => lesson.id === previous.lesson)?.title ?? 'la lección';
+      summaryTitle = lessons.find(lesson => lesson.id === previous.lesson)?.title ?? (previous.lesson === 'MIX' ? 'el repaso combinado' : 'la lección');
       navigate('summary');
     }
     return;
@@ -335,7 +371,7 @@ async function respond(action: Action) {
   }
   if (current.index !== previous.index) {
     resetInteraction();
-    if (!current.lesson && current.index === 5 && saved) {
+    if (current.id === 'exploration' && current.index === 5 && saved) {
       await dispatch({ type: 'pause' });
       navigate('checkpoint');
       return;
@@ -350,7 +386,7 @@ async function respond(action: Action) {
 root.addEventListener('input', event => {
   const input = event.target;
   if (!(input instanceof HTMLInputElement) || input.id !== 'answer') return;
-  answerText = input.value.replace(/[^\d]/g, '').slice(0, 2);
+  answerText = input.value.replace(/[^\d]/g, '').slice(0, 3);
   input.value = answerText;
   input.setCustomValidity('');
 });
@@ -375,8 +411,9 @@ root.addEventListener('submit', async event => {
   } else if (form.dataset.form === 'answer') {
     const input = form.querySelector('input')!;
     const value = Number(input.value);
-    if (!input.value || !Number.isInteger(value) || value < 0 || value > 20) {
-      input.setCustomValidity('Elegí un número del 0 al 20.');
+    const maximum = currentExercise(state)?.factor ? 100 : 20;
+    if (!input.value || !Number.isInteger(value) || value < 0 || value > maximum) {
+      input.setCustomValidity('Elegí un número del 0 al ' + maximum + '.');
       input.reportValidity();
       return;
     }
@@ -391,6 +428,14 @@ root.addEventListener('click', async event => {
   const action = control?.dataset.action;
   if (!control || !action) return;
   const value = control.dataset.value ?? '';
+  const exercise = currentExercise(state);
+  if (exercise && action.startsWith('manip-') && handleManipulative(exercise, interactionKey(), action, value)) {
+    render();
+    const selector = '[data-action="' + action + '"]' + (value ? '[data-value="' + value + '"]' : '');
+    const focused = root.querySelector<HTMLElement>(selector + ':enabled') ?? root.querySelector<HTMLElement>('[data-action^="manip-"]:enabled');
+    focused?.focus({ preventScroll: true });
+    return;
+  }
   switch (action) {
     case 'path':
     case 'rest':
@@ -400,6 +445,8 @@ root.addEventListener('click', async event => {
       await dispatch({ type: 'audio' });
       if (!state.audio && 'speechSynthesis' in window) speechSynthesis.cancel();
       render('[data-action="audio"]'); break;
+    case 'track': if (Object.hasOwn(tracks, value)) { track = value as Track; render('[data-action="track"][aria-pressed="true"]'); } break;
+    case 'explore-factors':
     case 'explore':
     case 'resume': await enter({ type: action }); break;
     case 'lesson':
@@ -413,6 +460,7 @@ root.addEventListener('click', async event => {
       await dispatch({ type: action });
       if (!errorNotice) { resetInteraction(); navigate('path'); }
       break;
+    case 'equivalent':
     case 'next':
     case 'skip':
     case 'hint':
@@ -434,6 +482,7 @@ root.addEventListener('click', async event => {
     case 'merge': merged = !merged; render('[data-action="merge"]'); break;
     case 'jump': lineSteps += 1; render('[data-action="jump"]:enabled, [data-action="reset-line"]'); break;
     case 'reset-line': lineSteps = 0; render('[data-action="jump"]'); break;
+    case 'speak-intro': speak(lessons.find(lesson => lesson.id === selectedLesson)?.intro ?? 'Repasemos lo aprendido.'); break;
     case 'speak': speak(); break;
   }
 });
@@ -462,6 +511,7 @@ async function initialize() {
     updateVoices();
     if (view === 'practice' && !root.querySelector('[data-action="speak"]') && state.audio && voices.length) render();
   });
+  if (state.active?.lesson) track = lessonTrack(state.active.lesson);
   if (state.name) {
     if (dailyCount(state) >= dailyLimit) navigate('rest');
     else if (state.active && !state.active.paused) navigate('practice');

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { mkdir, readFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
+import { verifyExpansion, verifyUpgrade } from './expansion-browser.mjs';
 import { chromium } from 'playwright-core';
 
 const mime = {
@@ -16,6 +17,7 @@ const dist = resolve('dist');
 await readFile(join(dist, 'sw.js'));
 const base = '/dinomate/';
 let nextRelease = false;
+let activeDist = dist;
 const server = createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
   if (!pathname.startsWith(base) || pathname.includes('..')) {
@@ -24,7 +26,7 @@ const server = createServer(async (req, res) => {
   }
   const filename = pathname.slice(base.length) || 'index.html';
   try {
-    let file = await readFile(join(dist, filename));
+    let file = await readFile(join(activeDist, filename));
     if (nextRelease && filename === 'sw.js') {
       file = file.toString().replace(/(const cacheName = cachePrefix \+ )"[^"]+"/, '$1"e2e-upgrade"');
     }
@@ -197,7 +199,7 @@ try {
   await click(page, 'Área de adultos');
   await heading(page, 'Área de adultos');
   await click(page, 'Sí, entrar');
-  await see(page, 'Suma y resta hasta 20 · 3 de 3 lecciones completas hoy.');
+  await see(page, 'Cuatro operaciones · 3 de 3 lecciones completas hoy.');
   assert.equal(await page.getByRole('table').count(), 1);
   const assisted = page.locator('.stats div').filter({ hasText: 'Ejercicios con apoyo' });
   assert.equal(await assisted.locator('dd').textContent(), '2');
@@ -249,6 +251,11 @@ try {
   await see(desktop, 'Todavía no hay suficientes intentos para ver cómo va la práctica.');
   await desktop.setViewportSize({ width: 320, height: 700 });
   await noOverflow(desktop);
+  await verifyExpansion(browser, url, screenshots);
+  if (process.env.DINOMATE_PREVIOUS_DIST) {
+    nextRelease = false;
+    await verifyUpgrade(browser, url, previous => { activeDist = previous ? resolve(process.env.DINOMATE_PREVIOUS_DIST) : dist; });
+  }
   await desktop.addInitScript(() => Object.defineProperty(window, 'indexedDB', {
     value: { open() { throw new Error('Blocked by fixture'); } },
   }));

@@ -1,6 +1,10 @@
 # DinoMate
 
-Aventura de suma y resta hasta 20. Incluye una exploración inicial, seis lecciones, pistas, modo de juego por turnos y un área de seguimiento para adultos. El progreso pertenece al navegador y al origen donde se instala la app.
+Aventura de matemáticas con seis lecciones de suma y resta hasta 20, cinco de multiplicación, cuatro de división y un repaso combinado. Se puede recorrer el valle a solas o en familia, con objetos que se tocan, se reparten y se agrupan. [Jugar a DinoMate](https://toto2980.github.io/dinomate/)
+
+## Pasar a la v1.1
+
+Cerrá todas las ventanas de DinoMate y volvé a abrir el mismo ícono o dirección con conexión. Si todavía ves el mapa anterior, cerrá y abrí otra vez para activar la actualización ya descargada. Conservá los datos del sitio. El mapa incorpora los botones **Multiplicación**, **División** y **Repaso combinado**. Desde cualquiera de los dos recorridos nuevos podés empezar los cuatro desafíos opcionales de exploración.
 
 ## Abrir en la computadora
 

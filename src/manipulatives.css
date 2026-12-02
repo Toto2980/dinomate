@@ -1,0 +1,157 @@
+.factor-workshop {
+  margin-block: .8rem 1rem;
+  padding: clamp(.75rem, 2.4vw, 1.25rem);
+  border: 1px solid #beccaa;
+  border-radius: 18px;
+  background: linear-gradient(165deg, #f4f4e1, #eef1d9);
+  color: var(--ink);
+}
+.factor-workshop > p:first-child {
+  margin-block-end: .6rem;
+  font-weight: 680;
+}
+.factor-piles, .factor-bundles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.8rem), 1fr));
+  gap: .55rem;
+  margin-block: .65rem;
+}
+.factor-pile, .factor-bundle {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+  padding: .6rem .35rem;
+  border: 1px solid #baae80;
+  border-radius: 12px 12px 19px 19px;
+  background: linear-gradient(#fffaf0 77%, #f4e6c5);
+  color: #435032;
+}
+.factor-pile {
+  min-height: 5.75rem;
+  font-size: .85rem;
+  line-height: 1.15;
+  box-shadow: 0 2px 0 #cebf95;
+}
+.factor-pile:enabled:active { transform: translateY(1px); }
+.factor-pile:disabled { color: #435032; border-style: dashed; box-shadow: none; }
+.factor-pile strong { letter-spacing: .01em; }
+.factor-pieces {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .22rem;
+  min-height: 1rem;
+}
+.factor-thinking, .factor-equation {
+  margin-block: .65rem;
+  color: #34553c;
+  font-size: 1rem;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.factor-workshop .factor-equation { font-size: 1.15rem; }
+.factor-reserve {
+  padding: .6rem;
+  border: 1px dashed #9cae86;
+  border-radius: 12px;
+  background: #fffbed;
+}
+.factor-reserve p { margin-block-end: .4rem; font-size: .9rem; font-weight: 700; }
+.factor-reserve .factor-pieces { justify-content: flex-start; }
+.factor-token {
+  display: inline-block;
+  position: relative;
+  flex: 0 0 auto;
+  width: .86rem;
+  height: .95rem;
+  vertical-align: middle;
+}
+.token-egg {
+  width: .74rem;
+  border: 1px solid #8e7139;
+  border-radius: 52% 48% 46% 49% / 63% 65% 38% 39%;
+  background:
+    radial-gradient(ellipse at 36% 62%, #b38e52 0 10%, transparent 12%),
+    radial-gradient(ellipse at 65% 40%, #bd9357 0 7%, transparent 9%),
+    linear-gradient(120deg, #ffefbc, #e8cb89);
+}
+.token-fruit {
+  width: .86rem;
+  height: .83rem;
+  margin-block-start: .1rem;
+  border: 1px solid #975121;
+  border-radius: 49% 53% 51% 49%;
+  background: radial-gradient(at 30% 30%, #ffd897, #ef9b45 60%);
+}
+.token-fruit::before {
+  content: '';
+  position: absolute;
+  left: 45%;
+  top: -.19rem;
+  width: .35rem;
+  height: .2rem;
+  border-radius: 95% 0;
+  background: #497047;
+}
+.token-block {
+  width: .86rem;
+  height: .83rem;
+  border: 1px solid #66553d;
+  border-radius: 3px;
+  background: linear-gradient(140deg, #e5cea0 0 32%, #bb9b70 33% 80%, #a68b65 81%);
+}
+.token-dino { width: 1.05rem; height: 1.05rem; font: normal 1rem/1 system-ui, sans-serif; }
+.factor-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--factor-cols), minmax(0, 1fr));
+  width: min(100%, calc(var(--factor-cols) * 1.85rem));
+  gap: 2px;
+  margin-block: .6rem;
+}
+.factor-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px dashed #a1ad8c;
+  border-radius: 4px;
+  background: #fffaf0;
+}
+.factor-cell[data-filled="true"] { border-style: solid; border-color: #8b9d75; background: #e0e8c7; }
+.factor-cell .factor-token { max-width: 80%; max-height: 80%; }
+.factor-controls, .factor-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  align-items: center;
+}
+.factor-tools { margin-block-start: .4rem; }
+.factor-tools .button { background: transparent; border-color: transparent; }
+.factor-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+  margin-block: .6rem;
+  padding: .5rem;
+  background: #e1e8c9;
+  border-radius: 12px;
+}
+.factor-tick {
+  flex: 0 0 auto;
+  min-width: 1.7rem;
+  padding-inline: .2rem;
+  border-bottom: 2px solid #7c916e;
+  color: #334f3c;
+  text-align: center;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+}
+.factor-tick[aria-current] { border-radius: 6px; background: #2c6248; color: #fffdf4; }
+@media (hover: hover) {
+  .factor-pile:enabled:hover { background: #fff2ce; border-color: #897546; }
+}

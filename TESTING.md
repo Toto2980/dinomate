@@ -1,5 +1,15 @@
 # DinoMate · Verificación del MVP
 
+## Versión 1.1
+
+Pasaron 31 pruebas de Node. El catálogo nuevo se verificó con 25.920 combinaciones de habilidad, etapa, dificultad y semilla, más 3.240 variantes equivalentes. Se comprobaron la aritmética, el divisor positivo, el resto menor al divisor, la equivalencia con la escena y las regresiones del catálogo anterior.
+
+En Chromium con viewport móvil se probó el diagnóstico complementario, la reanudación, la manipulación por toque, la ayuda, la variante guiada, el turno adulto y el repaso limitado a conocimientos presentados. Se recargó una actividad de reparto sin red y se abrieron los cuatro paneles por operación. El mismo recorrido pasó en WebKit 27.2 en Windows con vista móvil. Se revisaron visualmente las pantallas de grupos y reparto. No se ensayó esta versión en un teléfono físico.
+
+La actualización se ensayó compilando el commit público anterior `a64a57c`, creando una partida ficticia y sirviendo la nueva build sobre la misma dirección. El worker anterior cedió el control después del cierre de la pestaña. Se compararon los valores de IndexedDB antes y después, incluida la revisión, la sesión cooperativa, los intentos, la cola de repaso, las lecciones completas, la exploración pausada, el nombre y la voz. Se pudo responder y continuar en la v1.1. Para repetir este caso, definir `DINOMATE_PREVIOUS_DIST` con la ruta a la build anterior antes de ejecutar `npm run test:browser`.
+
+La siguiente matriz documenta el recorrido de la versión inicial.
+
 ## Reproducir
 
 - `npm test` ejecuta pruebas de catálogo, transiciones, estadísticas, adaptación, límite diario y precaché con Node 24.

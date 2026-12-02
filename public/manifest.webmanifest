@@ -2,7 +2,7 @@
   "id": "./",
   "name": "DinoMate",
   "short_name": "DinoMate",
-  "description": "Una aventura de sumas y restas.",
+  "description": "Una aventura con las cuatro operaciones.",
   "lang": "es-AR",
   "start_url": "./",
   "scope": "./",
