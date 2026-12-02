@@ -89,6 +89,7 @@ test('independent first attempts control recommendation, and review uses differe
   const entries = (outcomes: boolean[]): Attempt[] => outcomes.map(correct => ({ ...attempt, correct }));
   assert.equal(adaptation(entries([true, true, true, false, true]), exercise.skill), 'advance');
   assert.equal(adaptation(entries([false, true, false]), exercise.skill), 'support');
+  assert.equal(adaptation(entries([false, false]), exercise.skill), 'maintain');
   assert.equal(adaptation([{ ...attempt, assisted: true }, { ...attempt, actor: 'adult' }], exercise.skill), 'maintain');
   let finished = wrong;
   while (finished.active) finished = play(finished, { type: 'skip' });
@@ -96,4 +97,14 @@ test('independent first attempts control recommendation, and review uses differe
   const variant = review.active!.exercises[0];
   assert.equal(variant.skill, exercise.skill);
   assert.notDeepEqual([variant.a, variant.b], [exercise.a, exercise.b]);
+});
+
+test('a requested hint preserves the try number and marks the first answer as assisted', () => {
+  const practice = start();
+  const hint = play(practice, { type: 'hint' });
+  assert.equal(hint.active?.step, 'hint');
+  const solved = play(hint, { type: 'answer', value: currentExercise(hint)!.answer });
+  assert.equal(solved.attempts[0].number, 1);
+  assert.equal(solved.attempts[0].assisted, true);
+  assert.equal(stats(solved).independent, 0);
 });

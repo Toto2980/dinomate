@@ -49,7 +49,7 @@ export type Action =
   | { type: 'name'; name: string }
   | { type: 'start'; lesson: string; mode: Mode }
   | { type: 'answer'; value: number }
-  | { type: 'audio' | 'explore' | 'resume' | 'pause' | 'end' | 'help' | 'guide' | 'solve' | 'skip' | 'next' };
+  | { type: 'audio' | 'explore' | 'resume' | 'pause' | 'end' | 'help' | 'hint' | 'guide' | 'solve' | 'skip' | 'next' };
 
 export const dailyLimit = 3;
 const explorationId = 'exploration';
@@ -84,7 +84,7 @@ export function adaptation(attempts: Attempt[], skill: Skill) {
   const recent = attempts.filter(attempt => attempt.exercise.skill === skill && !attempt.exploration &&
     attempt.actor === 'child' && attempt.number === 1 && !attempt.assisted && !attempt.skipped).slice(-5);
   if (recent.length === 5 && recent.filter(attempt => attempt.correct).length >= 4) return 'advance';
-  if (recent.slice(-3).filter(attempt => !attempt.correct).length >= 2) return 'support';
+  if (recent.length >= 3 && recent.slice(-3).filter(attempt => !attempt.correct).length >= 2) return 'support';
   return 'maintain';
 }
 
@@ -216,6 +216,7 @@ function reduce(state: State, action: Action, now: Date): State {
   if (action.type === 'next') return run.step === 'solved' ? advance(state, run, now) : state;
   if (run.step === 'solved') return state;
   if (action.type === 'help') return run.help ? state : replaceRun(state, { ...run, help: true }, run);
+  if (action.type === 'hint') return run.step !== 'question' ? state : replaceRun(state, { ...run, step: 'hint' }, run);
   if (action.type === 'guide') return replaceRun(state, { ...run, step: 'guide' }, run);
   const exercise = run.exercises[run.index];
   if (action.type === 'skip') return record(state, run, exercise, null, now);

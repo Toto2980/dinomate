@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 350" fill="none">
+  <defs>
+    <linearGradient id="skin" x1="132" y1="130" x2="241" y2="292" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8bd3a2"/>
+      <stop offset=".67" stop-color="#4eaf8a"/>
+      <stop offset="1" stop-color="#288374"/>
+    </linearGradient>
+    <linearGradient id="face" x1="217" y1="85" x2="294" y2="211" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a4ddb1"/>
+      <stop offset="1" stop-color="#63be96"/>
+    </linearGradient>
+    <linearGradient id="frill" x1="125" y1="125" x2="256" y2="171" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3b9987"/>
+      <stop offset="1" stop-color="#84c69d"/>
+    </linearGradient>
+    <linearGradient id="ivory" x1="247" y1="65" x2="279" y2="126" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff0c4"/>
+      <stop offset="1" stop-color="#e1b984"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground, dry grass and low river stones -->
+  <ellipse cx="208" cy="305" rx="139" ry="18" fill="#254f42" opacity=".17"/>
+  <path d="M61 303c39-8 102-13 168-11 38 1 70 4 115 11-42 10-77 14-129 14-60 0-115-4-154-14Z" fill="#497e55" opacity=".29"/>
+  <path d="M67 300q8-10 20-9l13 9m218 3q16-17 32-1" stroke="#577653" stroke-width="4" stroke-linecap="round" opacity=".58"/>
+  <path d="M55 292q0-19-12-25m16 24q5-17 13-20m262 18q-3-23-17-29m24 29q5-26 18-35" stroke="#557c52" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Tail and far feet -->
+  <path d="M141 246c-30 8-64-3-92-26-7-6-16-1-13 6 20 42 59 59 106 45l-1-25Z" fill="#3c997f" stroke="#285f52" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M132 257c-9 8-23 8-28 19l-5 11c-2 5 1 10 8 11l32 1c12 0 16-7 18-15l6-25-31-2Z" fill="#358c76" stroke="#285f52" stroke-width="3.5"/>
+  <path d="M244 253c-6 12-3 23 2 32l4 9c3 6 11 7 21 7l22-1c7-1 9-6 6-10l-7-9-6-28h-42Z" fill="#348b73" stroke="#285f52" stroke-width="3.5"/>
+
+  <!-- Torso and forelegs -->
+  <path d="M166 173c-31 11-57 39-63 66-5 26 11 45 41 49 15 2 42-2 55-3 32 0 46-2 61-17 20-18 21-54 7-76-11-16-62-35-101-19Z" fill="url(#skin)" stroke="#285f52" stroke-width="4"/>
+  <path d="M177 216c-15 21-21 39-16 58 9 9 28 8 40 5 22-4 43-10 52-33l-5-30h-71Z" fill="#c2dcaa" opacity=".8"/>
+  <path d="M166 225c-21 1-34 14-34 30 0 10 4 12 7 19 2 8-1 12-5 17-5 7-2 13 6 14h34c9 0 13-6 14-14l4-30" fill="url(#skin)" stroke="#285f52" stroke-linecap="round" stroke-width="3.5"/>
+  <path d="M210 256l-1 36c0 8 4 14 14 14h25c8 0 12-7 8-13l-6-8 7-39" fill="url(#skin)" stroke="#285f52" stroke-linecap="round" stroke-width="3.5"/>
+  <path d="M140 297v7m11-7v7m12-7v7m58-7v8m11-7v8m12-8v8" stroke="#d7e5b5" stroke-width="3" stroke-linecap="round"/>
+  <path d="M123 237q13-28 37-34m-98 33q19 14 39 16" stroke="#bce1a8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+
+  <!-- Scalloped frill, its inner plate and spots -->
+  <path d="M249 94c-8-20-24-30-42-25-8-13-27-11-38 0-16-7-32 2-36 17-16 1-26 15-21 31-15 11-14 29-3 40-4 16 6 32 22 35 2 17 18 26 35 21 9 13 27 13 40 4 18 7 34-4 41-16 15-4 25-18 25-35 10-17-1-60-23-72Z" fill="url(#frill)" stroke="#285f52" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M240 99c-22-18-57-26-85-8-27 17-39 43-29 72 9 24 31 38 53 38 37 1 52-16 68-32l-7-70Z" fill="#a3cf91" stroke="#cecb8f" stroke-width="2.5"/>
+  <path d="M165 98q-16 9-22 21m-6 37q6 18 24 26m19 5h12" stroke="#72ab81" stroke-width="3" stroke-linecap="round"/>
+  <path d="M165 79l8 6m-34 10 9 4m-26 23 8 3m-10 24 10-1m2 26 8-5m12 24 6-7m20 17 3-8" stroke="#d6dda1" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="150" cy="139" r="5" fill="#e8d18a"/>
+  <circle cx="166" cy="116" r="5" fill="#e8d18a"/>
+  <circle cx="153" cy="161" r="4" fill="#e8d18a"/>
+  <circle cx="176" cy="177" r="5" fill="#e8d18a"/>
+
+  <!-- Far horn and large rounded snout -->
+  <path d="M270 126c-2-16 0-33 7-44 3-4 6-3 7 2l12 45-26-3Z" fill="url(#ivory)" stroke="#735b44" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M224 112c18-10 49-12 72 5 10 8 17 20 18 32 20 2 36 13 39 30 4 20-10 36-34 41l-55 4c-34 2-66-15-76-39-11-26 3-58 36-73Z" fill="url(#face)" stroke="#285f52" stroke-width="4"/>
+  <path d="M211 121c-4-20-2-40 8-61 3-5 8-4 10 2 4 17 14 31 20 45-9 12-23 17-38 14Z" fill="url(#ivory)" stroke="#735b44" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M314 154c1-10 5-19 11-25 3-3 6-1 6 3 1 12 6 21 6 29l-23-7Z" fill="url(#ivory)" stroke="#735b44" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M244 134q10-7 20-2m32 5q7-1 11 3" stroke="#397763" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="254" cy="157" rx="15" ry="17" fill="#fff4d4"/>
+  <ellipse cx="297" cy="157" rx="11" ry="13" fill="#fff4d4"/>
+  <ellipse cx="257" cy="159" rx="8" ry="11" fill="#243f35"/>
+  <ellipse cx="300" cy="159" rx="6" ry="8" fill="#243f35"/>
+  <circle cx="260" cy="155" r="3" fill="white"/>
+  <circle cx="302" cy="156" r="2" fill="white"/>
+  <ellipse cx="267" cy="183" rx="13" ry="7" fill="#df996f" opacity=".7"/>
+  <path d="M339 173q-4-3-7 1" stroke="#3a715e" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M292 195q13 12 33 5 6-2 9-7" stroke="#2a5a48" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M273 211q-24 0-43-14" stroke="#cce7b6" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+
+  <!-- A few small flattened scales -->
+  <path d="M198 151h6m-4 12 5 1m7-19h4m-83 86 5-2m8-6 5-2" stroke="#e3e6a7" stroke-width="3" stroke-linecap="round" opacity=".82"/>
+</svg>
