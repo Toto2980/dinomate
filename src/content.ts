@@ -1,8 +1,13 @@
-export const contentVersion = 1;
+import { factorLessons, factorSkillTitles, generateFactor, isFactorSkill } from './factors.ts';
+import type { FactorLevel, FactorScene, FactorSkill, FactorStage } from './factors.ts';
+export { factorDiagnostic, factorStages, isFactorSkill } from './factors.ts';
+export type { FactorItem, FactorLevel, FactorModel, FactorScene, FactorSkill, FactorStage } from './factors.ts';
 
-export type Skill = 'NUM-01' | 'SUM-01' | 'SUM-02' | 'SUM-03' | 'RES-01' | 'RES-02' | 'RES-03' | 'PRO-01';
-type Kind = 'count' | 'compare' | 'join' | 'remove' | 'line' | 'number' | 'story';
-type Operator = '+' | '-' | '?';
+export const contentVersion = 2;
+type LegacySkill = 'NUM-01' | 'SUM-01' | 'SUM-02' | 'SUM-03' | 'RES-01' | 'RES-02' | 'RES-03' | 'PRO-01';
+export type Skill = LegacySkill | FactorSkill;
+type Kind = 'count' | 'compare' | 'join' | 'remove' | 'line' | 'number' | 'story' | 'factors';
+type Operator = '+' | '-' | '?' | '×' | '÷';
 type Manipulative = 'egg' | 'fruit';
 
 export interface Exercise {
@@ -18,6 +23,15 @@ export interface Exercise {
   guide: string;
   choices?: number[];
   object?: Manipulative;
+  factor?: FactorScene;
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  description: string;
+  skills: Skill[];
+  intro?: string;
 }
 
 export const skillTitles: Record<Skill, string> = {
@@ -29,15 +43,23 @@ export const skillTitles: Record<Skill, string> = {
   'RES-02': 'Restar sin cruzar el 10',
   'RES-03': 'Restar cruzando el 10',
   'PRO-01': 'Resolver problemas',
+  ...factorSkillTitles,
 };
 
-export const lessons: { id: string; title: string; description: string; skills: Skill[] }[] = [
-  { id: 'L1', title: 'Juntar huevos', description: 'Contá y reuní dos grupos.', skills: ['SUM-01', 'NUM-01'] },
-  { id: 'L2', title: 'Alimentar dinosaurios', description: 'Sumá cantidades de hasta 20.', skills: ['SUM-02'] },
-  { id: 'L3', title: 'Construir el puente', description: 'Llegá al 10 y seguí con los saltos.', skills: ['SUM-03'] },
-  { id: 'L4', title: 'Quitar frutas', description: 'Sacá algunas y contá las que quedan.', skills: ['RES-01'] },
-  { id: 'L5', title: 'Volver a la cueva', description: 'Retrocedé en la recta hasta la cueva.', skills: ['RES-02', 'RES-03'] },
-  { id: 'L6', title: 'Rescate en la selva', description: 'Resolvé historias con todo lo que practicaste.', skills: ['PRO-01', 'SUM-03', 'RES-03'] },
+export const lessons: Lesson[] = [
+  { id: 'L1', title: 'Juntar huevos', description: 'Contá y reuní dos grupos.', skills: ['SUM-01', 'NUM-01'],
+    intro: 'Un nido tiene 3 huevos y otro tiene 2. El de 3 tiene más. Si los juntás y contás de a uno, hay 5. Eso es 3 + 2 = 5.' },
+  { id: 'L2', title: 'Alimentar dinosaurios', description: 'Sumá cantidades de hasta 20.', skills: ['SUM-02'],
+    intro: 'El dino tiene 12 hojas y encuentra 3 más. Empezá en 12 y seguí contando 13, 14, 15. Ahora tiene 15 hojas.' },
+  { id: 'L3', title: 'Construir el puente', description: 'Llegá al 10 y seguí con los saltos.', skills: ['SUM-03'],
+    intro: 'Para sumar 8 + 5, avanzá 2 desde el 8 y llegás al 10. Todavía quedan 3 de los 5 pasos. Con esos 3 llegás a 13.' },
+  { id: 'L4', title: 'Quitar frutas', description: 'Sacá algunas y contá las que quedan.', skills: ['RES-01'],
+    intro: 'Tenés 7 frutas. Si separás 2 para el dino, te quedan 5. Podés comprobarlo contando las que quedaron. Eso es 7 − 2 = 5.' },
+  { id: 'L5', title: 'Volver a la cueva', description: 'Retrocedé en la recta hasta la cueva.', skills: ['RES-02', 'RES-03'],
+    intro: 'Desde el 13, volver 2 pasos te lleva al 11. Para volver 5, primero retrocedé 3 hasta el 10 y después 2 más. Llegás al 8.' },
+  { id: 'L6', title: 'Rescate en la selva', description: 'Resolvé historias con todo lo que practicaste.', skills: ['PRO-01', 'SUM-03', 'RES-03'],
+    intro: 'Si tenés 8 hojas y traés 5, juntás 13. Si después sacás 5, volvés a tener 8. ¿Cuántas te faltan para llegar de 8 a 13? Las mismas 5 hojas.' },
+  ...factorLessons,
 ];
 
 function count(a: number): Exercise {
@@ -151,8 +173,8 @@ function orderKey(id: string): number {
   return hash >>> 0;
 }
 
-function buildCatalog(): Record<Skill, Exercise[]> {
-  const catalog: Record<Skill, Exercise[]> = {
+function buildCatalog(): Record<LegacySkill, Exercise[]> {
+  const catalog: Record<LegacySkill, Exercise[]> = {
     'NUM-01': [], 'SUM-01': [], 'SUM-02': [], 'SUM-03': [],
     'RES-01': [], 'RES-02': [], 'RES-03': [], 'PRO-01': [],
   };
@@ -190,7 +212,8 @@ function repeatsOperands(candidate: Exercise, original: Exercise): boolean {
   return orderDoesNotMatter && candidate.a === original.b && candidate.b === original.a;
 }
 
-export function generate(skill: Skill, seed: number, avoid?: Exercise): Exercise {
+export function generate(skill: Skill, seed: number, avoid?: Exercise, stage?: FactorStage, level?: FactorLevel): Exercise {
+  if (isFactorSkill(skill)) return generateFactor(skill, seed, avoid, stage, level);
   const entries = catalog[skill];
   const integer = Number.isFinite(seed) ? Math.trunc(seed) : 0;
   let index = ((integer % entries.length) + entries.length) % entries.length;

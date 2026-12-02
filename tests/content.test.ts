@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { diagnostic, generate, lessons, skillTitles, type Skill, type Exercise } from '../src/content.ts';
+import { diagnostic, generate, isFactorSkill, lessons, skillTitles, type Skill, type Exercise } from '../src/content.ts';
 
-const skills = Object.keys(skillTitles) as Skill[];
+const skills = (Object.keys(skillTitles) as Skill[]).filter(skill => !isFactorSkill(skill));
 
 function assertExercise(exercise: Exercise): void {
   const { a, b, kind, operator, answer } = exercise;
@@ -59,8 +59,9 @@ test('diagnostic manipulatives match the objects named in their instructions', (
 });
 
 test('six lessons reach every MVP skill through purposeful combinations', () => {
-  assert.deepEqual(lessons.map(({ id }) => id), ['L1', 'L2', 'L3', 'L4', 'L5', 'L6']);
-  assert.deepEqual(new Set(lessons.flatMap(({ skills }) => skills)), new Set(skills));
+  const original = lessons.filter(lesson => lesson.id.startsWith('L'));
+  assert.deepEqual(original.map(({ id }) => id), ['L1', 'L2', 'L3', 'L4', 'L5', 'L6']);
+  assert.deepEqual(new Set(original.flatMap(({ skills }) => skills)), new Set(skills));
   assert(lessons[0].skills.includes('NUM-01'));
   assert(lessons[4].skills.includes('RES-02'));
   assert(lessons[4].skills.includes('RES-03'));

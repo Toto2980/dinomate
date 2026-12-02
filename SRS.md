@@ -1,6 +1,6 @@
-# DinoMate · Especificación técnica pública del MVP
+# DinoMate · Especificación de requisitos v1.1
 
-PWA móvil estática en español rioplatense para practicar sumas y restas enteras no negativas hasta 20. Esta versión describe requisitos de producto con ejemplos genéricos.
+PWA móvil en español rioplatense para explorar las cuatro operaciones. Suma y resta conservan el rango hasta 20. Las nuevas operaciones usan enteros pequeños y productos de hasta 100.
 
 | Identificador | Criterio de aceptación |
 |---|---|
@@ -21,4 +21,18 @@ La exploración no consume el límite. Las lecciones tienen cinco ejercicios. Lo
 
 Usa Vite, TypeScript estricto, IndexedDB y un service worker con recursos propios. Elegir voz local e iniciar lectura requiere interacción. Los datos del sitio pueden depender del navegador, la instalación y el origen. La interfaz presenta alternativas táctiles y por teclado, movimiento reducido y mensajes que se entienden sin depender del color. Chrome Android y Safari iOS son plataformas objetivo.
 
-Quedan para iteraciones posteriores la exportación de progreso, los nuevos temas y los ajustes configurables para adultos.
+## Ampliación autorizada el 2 de diciembre de 2026
+
+| ID | Resultado que debe poder comprobarse |
+|---|---|
+| RF-29 | Abrir los caminos de multiplicación y división con cualquier historial. Una presentación y un ejemplo preceden a la práctica de cada concepto. |
+| RF-30 | Construir grupos iguales, saltar de 2, 5 y 10, relacionar suma repetida y producto, organizar filas y columnas y girarlas para ver la conmutatividad. Practicar otras tablas y estrategias mentales progresivamente. |
+| RF-31 | Repartir por igual y formar grupos de tamaño dado. Conectar el reparto con el producto inverso. En la lección avanzada distinguir grupos completos y sobrantes. Todos los divisores son positivos. |
+| RF-32 | Pasar de objetos y apoyo visual al símbolo, a una situación cotidiana y al repaso. Después de guía intensiva ofrecer una variante equivalente. La ayuda, turnos y cap diario se conservan en los tres caminos. |
+| RF-33 | Explorar grupos y repartos mediante un diagnóstico complementario independiente y reanudable. Mantener la exploración anterior y su resultado. |
+| RF-34 | Mezclar conocimientos ya presentados según evidencia individual y errores, incluyendo las cuatro operaciones cuando corresponda. |
+| RF-35 | Ver por operación el nivel orientativo, habilidades con evidencia, errores, resolución independiente y asistida, y recomendación de refuerzo. Identificar el tipo de tarea para interpretar los resultados. |
+| RNF-15 | Actualizar en el mismo origen y subruta conservando nombre, preferencias, intentos, sesión activa, diagnóstico, repaso y límite. Ensayar la transición desde la versión publicada antes de desplegar. |
+| RNF-16 | Verificar aritmética, manipulaciones, cooperación, móvil, actualización y funcionamiento offline. Registrar por separado los ensayos en dispositivos físicos. |
+
+Se reutilizan el motor de sesiones, el almacenamiento transaccional, la voz local, la arquitectura estática y el precaché. La ampliación excluye algoritmos escritos de división, decimales y negativos.
